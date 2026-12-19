@@ -1,14 +1,7 @@
 // src/pages/Login/Login.jsx
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import styles from "./Login.module.css";
-import headerImage from "../../assets/image.png";
-
-import { MdEmail } from "react-icons/md";
-import { IoMdLock } from "react-icons/io";
-import { IoEye } from "react-icons/io5";
-import { IoEyeOffSharp } from "react-icons/io5";
 import axios from "axios";
 
 function Login() {
@@ -16,11 +9,14 @@ function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
+    setSubmitting(true);
 
     try {
 
@@ -36,89 +32,35 @@ function Login() {
       localStorage.setItem("refreshToken", response.data.refreshToken);
       localStorage.setItem("teyaUser", JSON.stringify(response.data.user));
 
-      navigate("/");
+      window.location.assign("/");
 
     } catch (error) {
-
-      if (error.response) {
-        alert(error.response.data);
-      } else {
-        alert("Server error");
-      }
-
+      setError(error.response?.data?.message || "Could not sign in. Check your username and password.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
-    <div className={styles["login-page"]}>
-
-      <div className={styles["login-card"]}>
-
-        <img src={headerImage} alt="header" className={styles["login-logo"]} />
-
-        <div className={styles["login-header"]}>
-          <h1>Tenant Portal Login</h1>
-          <p>
-            Sign in to access your tenant dashboard, manage payments,
-            and submit maintenance requests.
-          </p>
-        </div>
-
-        <form className={styles["login-form"]} onSubmit={handleSubmit}>
-
-          {/* Email */}
-          <div className={styles["form-group"]}>
-            <label>Email</label>
-
-            <div className={styles["input-wrapper"]}>
-              <MdEmail className={styles["input-icon"]} />
-
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
+    <main className="login-shell teyaLogin">
+      <div className="login-brand"><div className="brand"><div className="brand-mark">T</div><div><p>Teya Towers</p><span>Living, elevated</span></div></div></div>
+      <section className="login-content">
+        <h1>Welcome back</h1>
+        <p>Sign in to access your Teya Towers account.</p>
+        <form onSubmit={handleSubmit}>
+          <label className="field-label" htmlFor="username">Username or email</label>
+          <input className="text-field" id="username" type="text" autoComplete="username" placeholder="Enter your username or email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <label className="field-label" htmlFor="password">Password</label>
+          <div className="password-field">
+            <input className="text-field" id="password" type={showPassword ? "text" : "password"} autoComplete="current-password" placeholder="Enter your password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <button className="password-visibility" type="button" onClick={() => setShowPassword(!showPassword)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button>
           </div>
-
-          {/* Password */}
-          <div className={styles["form-group"]}>
-            <label>Password</label>
-
-            <div className={styles["input-wrapper"]}>
-              <IoMdLock className={styles["input-icon"]} />
-
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-
-              <span
-                className={styles["password-toggle"]}
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <IoEyeOffSharp /> : <IoEye />}
-              </span>
-
-            </div>
-          </div>
-
-          <button type="submit">Sign In</button>
-
+          {error && <p className={styles.teyaError} role="alert">{error}</p>}
+          <button className="primary full" type="submit" disabled={submitting}>{submitting ? "Signing in…" : "Sign in"}</button>
         </form>
-
-        <div className={styles["login-footer"]}>
-          <p>
-            Don't have an account? <a href="/register">Sign Up</a>
-          </p>
-        </div>
-
-      </div>
-
-    </div>
+        <small className="login-help">Secure access for Teya Towers residents. Contact your property administrator if you need help signing in.</small>
+      </section>
+    </main>
   );
 }
 
