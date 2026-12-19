@@ -24,14 +24,17 @@ function Login() {
 
     try {
 
-      const response = await axios.post("http://localhost:8080/auth/login", {
-        email: email,
+      const apiBase = import.meta.env.VITE_API_BASE_URL || "";
+      const response = await axios.post(`${apiBase}/api/v1/auth/login`, {
+        username: email,
         password: password
       });
 
-      const token = response.data.token;
+      const token = response.data.accessToken;
 
       localStorage.setItem("token", token);
+      localStorage.setItem("refreshToken", response.data.refreshToken);
+      localStorage.setItem("teyaUser", JSON.stringify(response.data.user));
 
       navigate("/");
 

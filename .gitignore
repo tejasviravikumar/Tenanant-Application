@@ -1,2 +1,5 @@
 backend/src/main/resources/application.properties
 uploads/maintenance
+teya-towers/
+Teya Towers App/
+frontend/.env
